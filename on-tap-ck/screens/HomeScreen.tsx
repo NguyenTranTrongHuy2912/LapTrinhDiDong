@@ -3,8 +3,13 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
 import DrinkCard, { Drink } from '../components/DrinkCard';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 
-const HomeScreen = () => {
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+
+// const HomeScreen = () => {
+const HomeScreen = ({ navigation }: Props) => {
     const [drinks, setDrinks] = useState<Drink[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -38,12 +43,21 @@ const HomeScreen = () => {
         });
     }, []);
 
+    // const handleSelect = useCallback(
+    //     (id: string) => {
+    //         const found = drinks.find((d) => d.id === id);
+    //         if (found) setSelectedName(found.name);
+    //     },
+    //     [drinks]
+    // );
+
     const handleSelect = useCallback(
         (id: string) => {
             const found = drinks.find((d) => d.id === id);
             if (found) setSelectedName(found.name);
+            navigation.navigate('Detail', { id });
         },
-        [drinks]
+        [drinks, navigation]
     );
 
     const numColumns = isTile ? 2 : 1;
