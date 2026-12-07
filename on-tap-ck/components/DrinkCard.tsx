@@ -1,6 +1,5 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 
 export type Drink = {
     id: string;
@@ -9,30 +8,33 @@ export type Drink = {
     price: number;
     rating: number;
     image: string;
-    isAvailable: boolean;
-}
+    isAvailable: boolean
+};
 
 export type DrinkCardProps = {
     drink: Drink;
     layout?: 'row' | 'tile';
-    onSelect: (id: string) => void;
-}
+    onSelect: (id: string) => void
+};
 
 export const formatPrice = (price: number) =>
     new Intl.NumberFormat('vi-VN').format(price) + 'đ';
 
+
 function DrinkCard({ drink, layout = 'row', onSelect }: DrinkCardProps) {
+    const isTile = layout === 'tile';
+    const rating = `⭐ ${drink.rating.toFixed(1)}`;
     return (
-        <TouchableOpacity style={styles.card} onPress={() => onSelect(drink.id)}>
-            <Image source={{ uri: drink.image }} style={styles.image} />
+        <TouchableOpacity style={[styles.card, isTile && styles.cardTile]} onPress={() => onSelect(drink.id)}>
+            <Image
+                source={{ uri: drink.image }}
+                style={[styles.image, isTile && styles.imageTile]} />
+            {isTile && <Text style={styles.badge}>{rating}</Text>}
             <View style={styles.info}>
-                <Text style={styles.name}>{drink.name}</Text>
-                <Text style={styles.category}>{drink.category}</Text>
-                <Text style={styles.price}>{formatPrice(drink.price)}</Text>
-                <View style={styles.row}>
-                    <Text>⭐ {drink.rating.toFixed(1)}</Text>
-                    <Text style={styles.status}>{drink.isAvailable ? '✅' : '❌'}</Text>
-                </View>
+                <Text style={styles.name} numberOfLines={isTile ? 1 : undefined}>{drink.name}</Text>
+                {!isTile && <Text>{drink.category}</Text>}
+                <Text>{formatPrice(drink.price)}</Text>
+                <Text>{!isTile && rating + '  '}{drink.isAvailable ? '✅' : '❌'}</Text>
             </View>
         </TouchableOpacity>
     );
@@ -41,20 +43,11 @@ function DrinkCard({ drink, layout = 'row', onSelect }: DrinkCardProps) {
 export default React.memo(DrinkCard);
 
 const styles = StyleSheet.create({
-    card: {
-        flexDirection: 'row',
-        padding: 8,
-        marginBottom: 8,
-        backgroundColor: '#fafafa',
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: '#eee',
-    },
+    card: { flexDirection: 'row', padding: 8, marginBottom: 8, borderWidth: 1, borderColor: '#eee', borderRadius: 10 },
+    cardTile: { flexDirection: 'column', flex: 1 },
     image: { width: 72, height: 72, borderRadius: 8 },
-    info: { flex: 1, marginLeft: 12, justifyContent: 'center' },
+    imageTile: { width: '100%', height: undefined, aspectRatio: 1 },
+    info: { flex: 1, marginLeft: 12 },
     name: { fontSize: 16, fontWeight: '600' },
-    category: { color: '#666', marginTop: 2 },
-    price: { marginTop: 2, color: '#b45309', fontWeight: '600' },
-    row: { flexDirection: 'row', marginTop: 4 },
-    status: { marginLeft: 12 },
+    badge: { position: 'absolute', top: 14, left: 14, backgroundColor: 'rgba(0,0,0,.65)', color: '#fff', paddingHorizontal: 6, borderRadius: 10 },
 });
