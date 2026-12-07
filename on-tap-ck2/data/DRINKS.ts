@@ -18,6 +18,10 @@ export const DRINKS: Drink[] = [
     { id: '7', name: "Nuoc 7", category: "Loai 3", price: 35000, rating: 9.5, image: 'https://picsum.photos/id/687/600/400', isAvailable: false },
     { id: '8', name: "Nuoc 8", category: "Loai 3", price: 45000, rating: 8.3, image: 'https://picsum.photos/id/688/600/400', isAvailable: true },
     { id: '9', name: "Nuoc 9", category: "Loai 4", price: 20000, rating: 4.5, image: 'https://picsum.photos/id/689/600/400', isAvailable: true },
-
-
 ]
+
+export const loadDrinks = (): Promise<Drink[]> => {
+    return new Promise((resolve) => {
+        setTimeout(() => resolve(DRINKS), 800)
+    })
+}
