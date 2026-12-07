@@ -5,6 +5,8 @@ import { loadDrinks } from '../data/DRINKS';
 import DrinkCard, { Drink } from '../components/DrinkCard';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/type';
+import { useSelector } from 'react-redux';
+import { selectCartCount } from '../store/cartSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -20,6 +22,8 @@ const HomeScreen = ({ navigation }: Props) => {
     const [refreshing, setRefreshing] = useState(false);
 
     const [keyword, setKeyword] = useState('');
+
+    const cartCount = useSelector(selectCartCount);
 
     /* Cau 1
     useEffect(() => {
@@ -74,7 +78,11 @@ const HomeScreen = ({ navigation }: Props) => {
     return (
         <SafeAreaView style={styles.safe}>
             <View style={styles.container}>
-                <Text style={styles.title}>Cafe Menu</Text>
+                <View style={styles.header}>
+                    <Text style={styles.title}>Cafe Menu</Text>
+                    <Button title={`Giỏ hàng (${cartCount})`} onPress={() => navigation.navigate('Cart')} />
+                </View>
+
                 <View style={styles.switchRow}>
                     <Text>Dạng lưới</Text>
                     <Switch value={isTile} onValueChange={setIsTile} />
@@ -129,4 +137,5 @@ const styles = StyleSheet.create({
     searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
     input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8 },
     empty: { textAlign: 'center', marginTop: 24, color: '#666' },
+    header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}
 });

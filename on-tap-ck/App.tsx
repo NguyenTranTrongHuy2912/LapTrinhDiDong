@@ -8,6 +8,7 @@ import { RootStackParamList } from './navigation/type';
 import DetailScreen from './screens/DetailScreen';
 import { Provider } from 'react-redux';
 import { store } from './store';
+import CartScreen from './screens/CartScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -19,6 +20,7 @@ export default function App() {
           <Stack.Navigator initialRouteName='Home'>
             <Stack.Screen name='Home' component={HomeScreen} options={{ headerShown: false }} />
             <Stack.Screen name='Detail' component={DetailScreen} options={{ title: "Chi tiết" }} />
+            <Stack.Screen name='Cart' component={CartScreen} options={{ title: "Giỏ hàng" }} />
           </Stack.Navigator>
         </NavigationContainer>
       </Provider>
