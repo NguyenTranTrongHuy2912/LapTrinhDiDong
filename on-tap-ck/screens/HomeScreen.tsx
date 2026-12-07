@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
@@ -8,6 +8,7 @@ const HomeScreen = () => {
     const [drinks, setDrinks] = useState<Drink[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedName, setSelectedName] = useState("");
+    const [isTile, setIsTile] = useState(false);
 
     useEffect(() => {
         loadDrinks().then((data) => {
@@ -24,10 +25,16 @@ const HomeScreen = () => {
         [drinks]
     );
 
+    const numColumns = isTile ? 2 : 1;
+
+    const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
+
     return (
         <SafeAreaView style={styles.safe}>
             <View style={styles.container}>
                 <Text style={styles.title}>Cafe Menu</Text>
+                <Text>Dạng lưới</Text>
+                <Switch value={isTile} onValueChange={setIsTile} />
 
                 {selectedName !== '' && (
                     <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
@@ -37,11 +44,17 @@ const HomeScreen = () => {
                     <ActivityIndicator size="large" style={{ marginTop: 40 }} />
                 ) : (
                     <FlatList
-                        data={drinks}
-                        keyExtractor={(item) => item.id}
-                        renderItem={({ item }) => (
-                            <DrinkCard drink={item} onSelect={handleSelect} />
-                        )}
+                        key={String(numColumns)}
+                        data={data}
+                        numColumns={numColumns}
+                        columnWrapperStyle={numColumns > 1 ? { gap: 8 } : undefined}
+                        keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
+                        renderItem={({ item }) =>
+                            item ? (
+                                <DrinkCard drink={item} onSelect={handleSelect} layout={isTile ? 'tile' : 'row'} />
+                            ) : (
+                                <View style={{ flex: 1 }} />
+                            )}
                     />
                 )}
             </View>

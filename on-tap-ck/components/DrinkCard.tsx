@@ -34,7 +34,8 @@ function DrinkCard({ drink, layout = 'row', onSelect }: DrinkCardProps) {
                 <Text style={styles.name} numberOfLines={isTile ? 1 : undefined}>{drink.name}</Text>
                 {!isTile && <Text>{drink.category}</Text>}
                 <Text>{formatPrice(drink.price)}</Text>
-                <Text>{!isTile && rating + '  '}{drink.isAvailable ? '✅' : '❌'}</Text>
+                <Text>{!isTile && rating}</Text>
+                <Text>{drink.isAvailable ? '✅' : '❌'}</Text>
             </View>
         </TouchableOpacity>
     );
