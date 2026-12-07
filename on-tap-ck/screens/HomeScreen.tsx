@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
+import { ActivityIndicator, Button, FlatList, Image, RefreshControl, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
@@ -7,9 +7,14 @@ import DrinkCard, { Drink } from '../components/DrinkCard';
 const HomeScreen = () => {
     const [drinks, setDrinks] = useState<Drink[]>([]);
     const [loading, setLoading] = useState(true);
+
     const [selectedName, setSelectedName] = useState("");
+
     const [isTile, setIsTile] = useState(false);
+
     const [refreshing, setRefreshing] = useState(false);
+
+    const [keyword, setKeyword] = useState('');
 
     /* Cau 1
     useEffect(() => {
@@ -43,14 +48,33 @@ const HomeScreen = () => {
 
     const numColumns = isTile ? 2 : 1;
 
-    const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
+    // const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
+
+    //Cau 7
+    const filtered = drinks.filter((d) =>
+        d.name.toLowerCase().includes(keyword.trim().toLowerCase())
+    );
+
+    const data: (Drink | null)[] = isTile && filtered.length % 2 ? [...filtered, null] : filtered;
 
     return (
         <SafeAreaView style={styles.safe}>
             <View style={styles.container}>
                 <Text style={styles.title}>Cafe Menu</Text>
-                <Text>Dạng lưới</Text>
-                <Switch value={isTile} onValueChange={setIsTile} />
+                <View style={styles.switchRow}>
+                    <Text>Dạng lưới</Text>
+                    <Switch value={isTile} onValueChange={setIsTile} />
+                    <Button title={refreshing ? 'Đang làm mới...' : 'Làm mới'} onPress={onRefresh} disabled={refreshing} />
+                </View>
+                <View style={styles.searchRow}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Tìm đồ uống..."
+                        value={keyword}
+                        onChangeText={setKeyword}
+                    />
+                    <Button title="Xóa" onPress={() => setKeyword('')} />
+                </View>
 
                 {selectedName !== '' && (
                     <Text style={styles.selected}>Đã chọn: {selectedName}</Text>
@@ -71,6 +95,8 @@ const HomeScreen = () => {
                             ) : (
                                 <View style={{ flex: 1 }} />
                             )}
+                        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+                        ListEmptyComponent={<Text style={styles.empty}>Không tìm thấy đồ uống.</Text>}
                     />
                 )}
             </View>
@@ -85,4 +111,8 @@ const styles = StyleSheet.create({
     container: { flex: 1, padding: 16 },
     title: { fontSize: 28, fontWeight: 'bold', marginBottom: 12 },
     selected: { marginBottom: 8, fontSize: 16, color: '#0a7' },
+    switchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+    input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8 },
+    empty: { textAlign: 'center', marginTop: 24, color: '#666' },
 });
