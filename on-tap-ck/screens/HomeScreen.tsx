@@ -9,13 +9,29 @@ const HomeScreen = () => {
     const [loading, setLoading] = useState(true);
     const [selectedName, setSelectedName] = useState("");
     const [isTile, setIsTile] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
 
+    /* Cau 1
     useEffect(() => {
         loadDrinks().then((data) => {
             setDrinks(data);
             setLoading(false);
         })
     }, [])
+    */
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        setDrinks(await loadDrinks());
+        setRefreshing(false);
+    }, []);
+
+    useEffect(() => {
+        loadDrinks().then((data) => {
+            setDrinks(data);
+            setLoading(false);
+        });
+    }, []);
 
     const handleSelect = useCallback(
         (id: string) => {
