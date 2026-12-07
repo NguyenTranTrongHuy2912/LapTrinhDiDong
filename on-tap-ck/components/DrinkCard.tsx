@@ -14,7 +14,7 @@ export type Drink = {
 
 export type DrinkCardProps = {
     drink: Drink;
-    layout: 'row' | 'tile';
+    layout?: 'row' | 'tile';
     onSelect: (id: string) => void;
 }
 
