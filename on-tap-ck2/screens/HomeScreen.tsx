@@ -1,4 +1,4 @@
-import { ActivityIndicator, Button, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
+import { ActivityIndicator, Button, FlatList, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
@@ -17,6 +17,8 @@ const HomeScreen = () => {
     const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
 
     const [refeshing, setRefreshing] = useState(false);
+
+    const [input, setInput] = useState('');
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -40,23 +42,38 @@ const HomeScreen = () => {
         [drinks]
     );
 
+    const filtered = drinks.filter((d) =>
+        d.name.toLowerCase().includes(input.trim().toLowerCase())
+    );
+
     return (
         <SafeAreaView>
             <View style={styles.header}>
                 <Text style={styles.logo}>Cafe Menu</Text>
             </View>
+
             <View style={styles.header2}>
                 <View style={styles.sw}>
                     <Text>Dạng lưới: </Text>
                     <Switch value={isTile} onValueChange={setIsTile} />
                 </View>
-                <Button title={refeshing?'Đang làm mới':'Làm mới'} onPress={onRefresh} disabled={refeshing}/>
+                <Button title={refeshing ? 'Đang làm mới' : 'Làm mới'} onPress={onRefresh} disabled={refeshing} />
             </View>
+
+            <View style={styles.header2}>
+                <TextInput
+                    style={styles.input}
+                    placeholder='Tìm đồ uống...'
+                    value={input}
+                    onChangeText={setInput} />
+                <Button title='Xóa' onPress={() => { setInput('') }} disabled={refeshing} />
+            </View>
+
             {selected !== '' && <Text style={styles.chon}>Bạn đã chọn: {selected}</Text>}
             {loading
                 ? <ActivityIndicator size={'large'} style={{ marginTop: 48 }} />
                 : <FlatList
-                    data={data}
+                    data={filtered}
                     keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
                     renderItem={({ item }) =>
                         item ? (
@@ -66,6 +83,7 @@ const HomeScreen = () => {
                     key={String(numColumns)}
                     numColumns={numColumns}
                     columnWrapperStyle={numColumns > 1 ? { gap: 8 } : undefined}
+                    ListEmptyComponent={<Text>Không tìm thấy đồ uống</Text>}
                 />
             }
 
@@ -88,7 +106,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: 15
+        padding: 5
     },
     sw: {
         flexDirection: 'row',
@@ -101,5 +119,12 @@ const styles = StyleSheet.create({
     chon: {
         color: 'green',
         marginBottom: 10
-    }
+    },
+    input: {
+        flex: 1,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        height: 30
+    },
 })
