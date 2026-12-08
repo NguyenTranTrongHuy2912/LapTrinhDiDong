@@ -1,11 +1,14 @@
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Drink, loadDrinks } from '../data/DRINKS';
+import { loadDrinks } from '../data/DRINKS';
+import DrinkCard, { Drink } from '../component/DrinkCard';
 
 const HomeScreen = () => {
     const [drinks, setDrinks] = useState<Drink[]>([]);
     const [loading, setLoading] = useState(true);
+
+    const [selected, setSelectedName] = useState('');
 
     useEffect(() => {
         loadDrinks().then((data) => {
@@ -14,12 +17,21 @@ const HomeScreen = () => {
         })
     }, [])
 
+    const handleSelect = useCallback(
+        (id: string) => {
+            const found = drinks.find((d) => d.id === id);
+            if (found) setSelectedName(found.name);
+            // navigation.navigate('Detail', { id });
+        },
+        [drinks]
+    );
+
     return (
         <SafeAreaView>
             <View style={styles.header}>
                 <Text style={styles.logo}>Cafe Menu</Text>
             </View>
-
+            {selected !== '' && <Text style={styles.chon}>Bạn đã chọn: {selected}</Text>}
             {loading
                 ? <ActivityIndicator size={'large'} style={{ marginTop: 48 }} />
                 : <FlatList
@@ -27,11 +39,7 @@ const HomeScreen = () => {
                     keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
                     renderItem={({ item }) =>
                         item ? (
-                            <View style={styles.card}>
-                                <Text>{item.name}</Text>
-                                <Text>{item.rating}</Text>
-                                <Text>{item.isAvailable ? '✅' : '❌'}</Text>
-                            </View>
+                            <DrinkCard drink={item} onSelect={handleSelect} />
                         ) : (<View style={{ flex: 1 }} />)
                     }
                 />
@@ -56,13 +64,8 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: 'bold'
     },
-    card: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        margin: 1,
-        padding: 5,
-        borderColor: 'black',
-        borderWidth: 1
+    chon:{
+        color: 'green',
+        marginBottom: 10
     }
 })

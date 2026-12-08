@@ -1,12 +1,4 @@
-export type Drink = {
-    id: string,
-    name: string,
-    category: string,
-    price: number,
-    rating: number,
-    image: string,
-    isAvailable: boolean;
-}
+import { Drink } from "../component/DrinkCard"
 
 export const DRINKS: Drink[] = [
     { id: '1', name: "Nuoc 1", category: "Loai 1", price: 25000, rating: 9.5, image: 'https://picsum.photos/id/681/600/400', isAvailable: true },
