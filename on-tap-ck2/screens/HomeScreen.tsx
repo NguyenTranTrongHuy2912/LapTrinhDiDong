@@ -3,8 +3,12 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
 import DrinkCard, { Drink } from '../component/DrinkCard';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/type';
 
-const HomeScreen = () => {
+type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+
+const HomeScreen = ({ navigation }: Props) => {
     const [drinks, setDrinks] = useState<Drink[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -14,7 +18,7 @@ const HomeScreen = () => {
 
     const numColumns = isTile ? 2 : 1;
 
-    const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
+    // const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
 
     const [refeshing, setRefreshing] = useState(false);
 
@@ -37,15 +41,16 @@ const HomeScreen = () => {
         (id: string) => {
             const found = drinks.find((d) => d.id === id);
             if (found) setSelectedName(found.name);
-            // navigation.navigate('Detail', { id });
+            navigation.navigate('Detail', { id });
         },
-        [drinks]
+        [drinks, navigation]
     );
 
     const filtered = drinks.filter((d) =>
         d.name.toLowerCase().includes(input.trim().toLowerCase())
     );
 
+    const data: (Drink | null)[] = isTile && filtered.length % 2 ? [...filtered, null] : filtered;
     return (
         <SafeAreaView>
             <View style={styles.header}>
@@ -73,7 +78,7 @@ const HomeScreen = () => {
             {loading
                 ? <ActivityIndicator size={'large'} style={{ marginTop: 48 }} />
                 : <FlatList
-                    data={filtered}
+                    data={data}
                     keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
                     renderItem={({ item }) =>
                         item ? (

@@ -43,7 +43,7 @@ const DetailScreen = ({ route }: Props) => {
             />
         </View>
     );
-}
+}   
 
 export default DetailScreen
 
