@@ -21,3 +21,11 @@ const cartSlice = createSlice({
 
 export const { addToCart, removeFromCart } = cartSlice.actions;
 export default cartSlice.reducer;
+
+//Cau 10
+type StateWithCart = { cart: CartState };
+
+export const selectCartCount = (state: StateWithCart) => state.cart.items.length;
+
+export const selectCartTotal = (state: StateWithCart) =>
+    state.cart.items.reduce((sum, item) => sum + item.price, 0);

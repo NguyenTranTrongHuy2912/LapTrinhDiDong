@@ -5,6 +5,8 @@ import { loadDrinks } from '../data/DRINKS';
 import DrinkCard, { Drink } from '../component/DrinkCard';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/type';
+import { useSelector } from 'react-redux';
+import { selectCartCount } from '../store/cartSlice';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -23,6 +25,8 @@ const HomeScreen = ({ navigation }: Props) => {
     const [refeshing, setRefreshing] = useState(false);
 
     const [input, setInput] = useState('');
+
+    const cartCount = useSelector(selectCartCount);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -55,6 +59,7 @@ const HomeScreen = ({ navigation }: Props) => {
         <SafeAreaView>
             <View style={styles.header}>
                 <Text style={styles.logo}>Cafe Menu</Text>
+                <Button title={`Giỏ hàng (${cartCount})`} onPress={() => navigation.navigate('Cart')} />
             </View>
 
             <View style={styles.header2}>
