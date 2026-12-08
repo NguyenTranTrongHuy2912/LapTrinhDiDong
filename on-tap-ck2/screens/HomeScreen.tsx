@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
+import { ActivityIndicator, Button, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
@@ -15,6 +15,14 @@ const HomeScreen = () => {
     const numColumns = isTile ? 2 : 1;
 
     const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
+
+    const [refeshing, setRefreshing] = useState(false);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        setDrinks(await loadDrinks());
+        setRefreshing(false);
+    }, []);
 
     useEffect(() => {
         loadDrinks().then((data) => {
@@ -38,8 +46,11 @@ const HomeScreen = () => {
                 <Text style={styles.logo}>Cafe Menu</Text>
             </View>
             <View style={styles.header2}>
-                <Text>Dạng lưới: </Text>
-                <Switch value={isTile} onValueChange={setIsTile} />
+                <View style={styles.sw}>
+                    <Text>Dạng lưới: </Text>
+                    <Switch value={isTile} onValueChange={setIsTile} />
+                </View>
+                <Button title={refeshing?'Đang làm mới':'Làm mới'} onPress={onRefresh} disabled={refeshing}/>
             </View>
             {selected !== '' && <Text style={styles.chon}>Bạn đã chọn: {selected}</Text>}
             {loading
@@ -76,7 +87,12 @@ const styles = StyleSheet.create({
     header2: {
         flexDirection: 'row',
         alignItems: 'center',
-        margin: 15,
+        justifyContent: 'space-between',
+        padding: 15
+    },
+    sw: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     logo: {
         fontSize: 28,
