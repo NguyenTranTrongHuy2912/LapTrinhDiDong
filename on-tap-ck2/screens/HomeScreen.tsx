@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, FlatList, StyleSheet, Switch, Text, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { loadDrinks } from '../data/DRINKS';
@@ -9,6 +9,12 @@ const HomeScreen = () => {
     const [loading, setLoading] = useState(true);
 
     const [selected, setSelectedName] = useState('');
+
+    const [isTile, setIsTile] = useState(false);
+
+    const numColumns = isTile ? 2 : 1;
+
+    const data: (Drink | null)[] = isTile && drinks.length % 2 ? [...drinks, null] : drinks;
 
     useEffect(() => {
         loadDrinks().then((data) => {
@@ -31,17 +37,24 @@ const HomeScreen = () => {
             <View style={styles.header}>
                 <Text style={styles.logo}>Cafe Menu</Text>
             </View>
+            <View style={styles.header2}>
+                <Text>Dạng lưới: </Text>
+                <Switch value={isTile} onValueChange={setIsTile} />
+            </View>
             {selected !== '' && <Text style={styles.chon}>Bạn đã chọn: {selected}</Text>}
             {loading
                 ? <ActivityIndicator size={'large'} style={{ marginTop: 48 }} />
                 : <FlatList
-                    data={drinks}
+                    data={data}
                     keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
                     renderItem={({ item }) =>
                         item ? (
-                            <DrinkCard drink={item} onSelect={handleSelect} layout='tile'/>
+                            <DrinkCard drink={item} onSelect={handleSelect} layout={isTile ? 'tile' : 'row'} />
                         ) : (<View style={{ flex: 1 }} />)
                     }
+                    key={String(numColumns)}
+                    numColumns={numColumns}
+                    columnWrapperStyle={numColumns > 1 ? { gap: 8 } : undefined}
                 />
             }
 
@@ -60,11 +73,16 @@ const styles = StyleSheet.create({
         borderBottomColor: 'black',
         borderBottomWidth: 2
     },
+    header2: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        margin: 15,
+    },
     logo: {
         fontSize: 28,
         fontWeight: 'bold'
     },
-    chon:{
+    chon: {
         color: 'green',
         marginBottom: 10
     }
