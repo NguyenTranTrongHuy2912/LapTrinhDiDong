@@ -39,7 +39,7 @@ const HomeScreen = () => {
                     keyExtractor={(item, i) => item?.id ?? `empty-${i}`}
                     renderItem={({ item }) =>
                         item ? (
-                            <DrinkCard drink={item} onSelect={handleSelect} />
+                            <DrinkCard drink={item} onSelect={handleSelect} layout='tile'/>
                         ) : (<View style={{ flex: 1 }} />)
                     }
                 />

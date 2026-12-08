@@ -21,14 +21,20 @@ export const formatPrice = (price: number) =>
     new Intl.NumberFormat('vi-VN').format(price) + 'đ';
 
 const DrinkCard = ({ drink, layout = 'row', onSelect }: DrinkCardProps) => {
+    const isTile = layout === 'tile';
+    const rating = `⭐${drink.rating.toFixed(1)}`;
+
     return (
-        <TouchableOpacity onPress={() => onSelect(drink.id)} style={styles.card}>
-            <Image source={{ uri: drink.image }} style={styles.image} />
-            <View>
-                <Text>{drink.name}</Text>
-                <Text>{drink.category}</Text>
+        <TouchableOpacity style={[styles.card, isTile && styles.cardTile]} onPress={() => onSelect(drink.id)}>
+            <Image
+                source={{ uri: drink.image }}
+                style={[styles.image, isTile && styles.imageTile]} />
+            {isTile && <Text style={styles.badge}>{rating}</Text>}
+            <View style={styles.info}>
+                <Text style={styles.name} numberOfLines={isTile ? 1 : undefined}>{drink.name}</Text>
+                {!isTile && <Text>{drink.category}</Text>}
                 <Text>{formatPrice(drink.price)}</Text>
-                <Text>⭐{drink.rating.toFixed(1)}</Text>
+                <Text>{!isTile && rating}</Text>
                 <Text>{drink.isAvailable ? '✅' : '❌'}</Text>
             </View>
         </TouchableOpacity>
@@ -47,10 +53,35 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         gap: 15
     },
-
+    cardTile: {
+        flexDirection: 'column',
+        flex: 1
+    },
     image: {
         width: 72,
         height: 72,
         borderRadius: 8
-    }
+    },
+    imageTile: {
+        width: '100%',
+        height: undefined,
+        aspectRatio: 1
+    },
+    info: {
+        flex: 1,
+        marginLeft: 12
+    },
+    name: {
+        fontSize: 16,
+        fontWeight: '600'
+    },
+    badge: {
+        position: 'absolute',
+        top: 14,
+        left: 14,
+        backgroundColor: 'rgba(0,0,0,.65)',
+        color: '#fff',
+        paddingHorizontal: 6,
+        borderRadius: 10
+    },
 })
